@@ -17,14 +17,12 @@ const CATEGORIES = [
 
 // ---------- tiny JSON "database" ----------
 function loadDb() {
-  if (!fs.existsSync(DB_FILE)) {
-    fs.mkdirSync(path.dirname(DB_FILE), { recursive: true });
-    const db = { users: [], swipes: [], messages: [], sessions: {} };
-    seed(db);
-    fs.writeFileSync(DB_FILE, JSON.stringify(db, null, 2));
-    return db;
-  }
-  return JSON.parse(fs.readFileSync(DB_FILE, 'utf8'));
+  let db = { users: [], swipes: [], messages: [], sessions: {} };
+  if (fs.existsSync(DB_FILE)) db = JSON.parse(fs.readFileSync(DB_FILE, "utf8"));
+  else fs.mkdirSync(path.dirname(DB_FILE), { recursive: true });
+  // Add any demo profile that is missing, without touching existing accounts.
+  if (seed(db) || !fs.existsSync(DB_FILE)) fs.writeFileSync(DB_FILE, JSON.stringify(db, null, 2));
+  return db;
 }
 let db = loadDb();
 let saveTimer = null;
@@ -53,30 +51,15 @@ function makeUser({ name, email, password, role, category, tagline, intro, looki
 }
 
 function seed(db) {
-  const pw = 'demo1234';
-  const demo = [
-    { name: 'GreenLeaf Farms', role: 'startup', category: 'AgriTech', tagline: 'IoT soil sensors for small farmers',
-      intro: 'We build low-cost soil moisture & nutrient sensors that send alerts to farmers by SMS. Piloting in 3 districts.',
-      lookingFor: 'Agri co-operatives and distributors who want to deploy sensors at scale.' },
-    { name: 'PayNest', role: 'startup', category: 'FinTech', tagline: 'UPI-first invoicing for freelancers',
-      intro: 'Create GST-ready invoices and get paid instantly via UPI. 2,000+ freelancers on our beta.',
-      lookingFor: 'Agencies and SMEs that pay many freelancers each month.' },
-    { name: 'MediTrack', role: 'startup', category: 'HealthTech', tagline: 'Smart medicine reminders for elders',
-      intro: 'A pill box + app that reminds patients and alerts family if a dose is missed.',
-      lookingFor: 'Hospitals, clinics and pharmacies for pilot programs.' },
-    { name: 'LearnLoop', role: 'startup', category: 'EdTech', tagline: 'AI tutor in regional languages',
-      intro: 'Personalised maths & science practice in Malayalam, Tamil and Hindi.',
-      lookingFor: 'Schools and coaching centres.' },
-    { name: 'Kerala Spice Exports', role: 'client', category: 'AgriTech', tagline: 'Looking for farm-tech partners',
-      intro: 'Exporter working with 400+ farmers. We want better crop quality data.', lookingFor: 'Sensor & traceability solutions.' },
-    { name: 'Sunrise Hospital', role: 'client', category: 'HealthTech', tagline: 'Digitising patient follow-ups',
-      intro: '250-bed multi-speciality hospital exploring remote patient monitoring.', lookingFor: 'HealthTech startups with pilot-ready products.' },
-    { name: 'BrightPath Academy', role: 'client', category: 'EdTech', tagline: 'Modernising our classrooms',
-      intro: 'Network of 12 schools wanting adaptive learning tools.', lookingFor: 'EdTech products for grades 6–10.' },
-    { name: 'Nova Creative Agency', role: 'client', category: 'FinTech', tagline: 'We pay 80+ freelancers monthly',
-      intro: 'Design & marketing agency. Payments to freelancers are a headache.', lookingFor: 'Payment & invoicing automation.' },
-  ];
-  demo.forEach((d, i) => db.users.push(makeUser({ ...d, email: `demo${i + 1}@startmatch.test`, password: pw })));
+  const have = new Set(db.users.map((u) => u.email));
+  let added = 0;
+  for (const p of require("./seed-profiles")) {
+    if (have.has(p.email)) continue;
+    db.users.push(makeUser({ ...p, password: "demo1234" }));
+    added++;
+  }
+  if (added) console.log(`Added ${added} demo profiles`);
+  return added > 0;
 }
 
 const publicUser = (u) => u && ({

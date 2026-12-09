@@ -22,10 +22,11 @@ npm start
 
 Open http://localhost:3000. To try matching/chat/calls on one computer, open a second browser window (or an incognito window) and log in as a different user — each tab keeps its own login.
 
-Demo accounts (password `demo1234`):
-- Startups: `demo1@startmatch.test` … `demo4@startmatch.test`
-- Clients: `demo5@startmatch.test` … `demo8@startmatch.test`
+Demo accounts: 30 startups and 30 clients across all 12 categories (password `demo1234`; all names are fictional):
+- Startups: `demo1` … `demo4` and `demo9` … `demo34` `@startmatch.test`
+- Clients: `demo5` … `demo8` and `demo35` … `demo60` `@startmatch.test`
 
+The profiles live in `seed-profiles.js`. Any that are missing are added when the server starts, without touching accounts you created.
 Delete `data/db.json` to reset all data.
 
 ## Tech
