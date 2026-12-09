@@ -25,8 +25,8 @@
       <div class="arc" id="arc"></div>
       <div class="hero-content">
         <h1 class="hero-title">Start<span>Match</span></h1>
-        <p class="hero-sub">Startups share their idea, clients swipe on the ones they love.
-          When both like each other, it's a match — chat, call and build together.</p>
+        <p class="hero-sub">Startups present their ideas, and clients mark the ones that fit their business needs.
+          When the interest is mutual, you are connected — message, call and do business together.</p>
         <button class="btn primary pill-cta" data-open-auth="signup">Get Started</button>
       </div>
      </div>
@@ -35,8 +35,8 @@
     <div class="how hidden" id="howBox">
       <div class="how-step"><b>1</b><span>Sign up as a Startup or a Client</span></div>
       <div class="how-step"><b>2</b><span>Write a short intro of your idea or need</span></div>
-      <div class="how-step"><b>3</b><span>Swipe right on the ones you like</span></div>
-      <div class="how-step"><b>4</b><span>Match, chat, audio &amp; video call</span></div>
+      <div class="how-step"><b>3</b><span>Mark the profiles you are interested in</span></div>
+      <div class="how-step"><b>4</b><span>Get connected, then message or call</span></div>
     </div>
 
     <footer class="landing-foot">
@@ -87,7 +87,7 @@
     <header class="topbar">
       <nav class="text-nav">
         <button class="nav-btn active" data-page="discover">Discover</button>
-        <button class="nav-btn" data-page="matches">Matches <span id="matchBadge" class="badge hidden"></span></button>
+        <button class="nav-btn" data-page="matches">Connections <span id="matchBadge" class="badge hidden"></span></button>
         <button class="nav-btn" data-page="profile">Profile</button>
       </nav>
       <div class="menu-wrap">
@@ -112,8 +112,8 @@
           <p>No more profiles in this category. Try another category or check back later.</p>
         </div>
         <div class="swipe-actions">
-          <button id="passBtn" class="round pass" title="Pass (←)">✕</button>
-          <button id="likeBtn" class="round like" title="Like (→)">♥</button>
+          <div class="act"><button id="passBtn" class="round pass" title="Skip (←)">✕</button><span>Skip</span></div>
+          <div class="act"><button id="likeBtn" class="round like" title="Interested (→)">✓</button><span>Interested</span></div>
         </div>
         <p class="hint center">Drag the card or use ← / → keys</p>
       </div>
@@ -123,13 +123,13 @@
     <div id="page-matches" class="page hidden">
       <aside class="match-list">
         <div id="likedMeBox"></div>
-        <h4>Your matches</h4>
+        <h4>Your connections</h4>
         <div id="matchList"></div>
       </aside>
       <div class="chat" id="chat">
         <div class="chat-empty" id="chatEmpty">
           <div class="empty-icon float">💬</div>
-          <p>Pick a match to start chatting.</p>
+          <p>Select a connection to start a conversation.</p>
         </div>
         <div class="chat-inner hidden" id="chatInner">
           <div class="chat-head">
@@ -166,15 +166,21 @@
     </div>
   </section>
 
-  <!-- Match popup -->
+  <!-- Connection popup -->
   <div id="matchModal" class="modal hidden">
     <div class="modal-box match-box">
-      <div class="match-tiles"><div class="avatar big" id="matchMe"></div><div class="match-heart">♥</div><div class="avatar big" id="matchThem"></div></div>
-      <h2>It's a match!</h2>
+      <div class="connect-visual">
+        <div class="avatar big" id="matchMe"></div>
+        <div class="connect-line"><i></i><div class="connect-icon">🤝</div></div>
+        <div class="avatar big" id="matchThem"></div>
+      </div>
+      <p class="connect-eyebrow">Mutual interest confirmed</p>
+      <h2>You are now connected</h2>
       <p id="matchText"></p>
+      <div class="connect-details" id="matchDetails"></div>
       <div class="modal-actions">
-        <button class="btn ghost" id="keepSwiping">Keep swiping</button>
-        <button class="btn primary" id="goChat">Send a message</button>
+        <button class="btn ghost" id="keepSwiping">Continue browsing</button>
+        <button class="btn primary" id="goChat">Start conversation</button>
       </div>
     </div>
   </div>

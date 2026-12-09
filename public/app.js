@@ -24,7 +24,7 @@ async function api(path, opts = {}) {
 const CAT = {
   'FinTech': ['#22d37a', '💰'], 'HealthTech': ['#ff3d6e', '🩺'], 'EdTech': ['#1fb6e0', '📚'], 'AgriTech': ['#ff8a1a', '🌾'],
   'E-commerce': ['#f28be0', '🛍️'], 'AI & ML': ['#8e6bff', '🤖'], 'SaaS': ['#3a5bff', '☁️'], 'CleanTech': ['#7be04a', '🌱'],
-  'Logistics': ['#ff5a1a', '🚚'], 'Gaming': ['#c04aff', '🎮'], 'Social Impact': ['#ffcc33', '🤝'], 'Other': ['#c9ccd6', '✨'],
+  'Logistics': ['#ff5a1a', '🚚'], 'Gaming': ['#c04aff', '🎮'], 'Social Impact': ['#ffcc33', '🌍'], 'Other': ['#c9ccd6', '✨'],
 };
 function colorFor(u) {
   if (u && CAT[u.category]) return CAT[u.category][0];
@@ -58,16 +58,7 @@ document.addEventListener('pointerdown', (e) => {
   Object.assign(s.style, { width: size + 'px', height: size + 'px', left: e.clientX - r.left - size / 2 + 'px', top: e.clientY - r.top - size / 2 + 'px' });
   b.appendChild(s); setTimeout(() => s.remove(), 650);
 });
-// Particle effects.
-function confetti() {
-  const fx = $('#fx'), colors = Object.values(CAT).map((c) => c[0]);
-  for (let i = 0; i < 60; i++) {
-    const p = document.createElement('div');
-    p.className = 'confetti';
-    p.style.cssText = `left:${Math.random() * 100}vw;--c:${colors[i % colors.length]};--x:${(Math.random() - .5) * 300}px;--rot:${Math.random() * 720}deg;--d:${1.6 + Math.random() * 1.6}s;animation-delay:${Math.random() * .4}s;width:${8 + Math.random() * 12}px;height:${8 + Math.random() * 12}px`;
-    fx.appendChild(p); setTimeout(() => p.remove(), 3800);
-  }
-}
+// Small particle effect on the Interested / Skip buttons.
 function burst(fromEl, symbol, cls = '') {
   const r = fromEl.getBoundingClientRect();
   for (let i = 0; i < 7; i++) {
@@ -85,7 +76,7 @@ function cardHTML(u) {
     <div class="card-top">
       ${avatar(u)}
       <span class="card-cat">${CAT[u.category]?.[1] || ''} ${esc(u.category)} · ${u.role === 'startup' ? 'Startup' : 'Client'}</span>
-      ${u.likedYou ? '<span class="card-liked">♥ Likes you</span>' : ''}
+      ${u.likedYou ? '<span class="card-liked">✓ Interested in you</span>' : ''}
     </div>
     <div class="card-body">
       <h2>${esc(u.name)}</h2>
@@ -94,7 +85,7 @@ function cardHTML(u) {
       <p>${esc(u.intro) || '<i>No intro yet.</i>'}</p>
       ${u.lookingFor ? `<h5>${roleLabel}</h5><p>${esc(u.lookingFor)}</p>` : ''}
     </div>
-    <div class="stamp like">LIKE</div><div class="stamp nope">PASS</div>`;
+    <div class="stamp like">INTERESTED</div><div class="stamp nope">SKIP</div>`;
 }
 
 // ---------- auth ----------
@@ -127,7 +118,7 @@ $('#howBtn').onclick = () => {
 function buildArc() {
   const arc = $('#arc');
   const items = Object.entries(CAT).map(([name, [c, ic]]) => ({ name, c, ic }));
-  items.splice(6, 0, { name: 'StartMatch', c: '#9b7bff', ic: '♥', center: true });
+  items.splice(6, 0, { name: 'StartMatch', c: '#9b7bff', ic: '🤝', center: true });
   const n = items.length;
   arc.innerHTML = items.map((it, i) => {
     const t = i / (n - 1);                          // 0..1 left → right
@@ -253,7 +244,7 @@ async function swipe(action) {
   swiping = true;
   const btn = action === 'like' ? $('#likeBtn') : $('#passBtn');
   btn.classList.remove('pop'); void btn.offsetWidth; btn.classList.add('pop');
-  burst(btn, action === 'like' ? '♥' : '✕', action === 'like' ? '' : 'pass');
+  burst(btn, action === 'like' ? '✓' : '✕', action === 'like' ? '' : 'pass');
   const top = $('#deck .card:last-child');
   if (top) {
     top.style.transform = `translate(${action === 'like' ? 600 : -600}px, -40px) rotate(${action === 'like' ? 30 : -30}deg)`;
@@ -275,12 +266,16 @@ document.addEventListener('keydown', (e) => {
 });
 
 function showMatch(user) {
-  $('#matchText').textContent = `You and ${user.name} liked each other. Say hello!`;
+  const theirRole = user.role === 'startup' ? 'Startup' : 'Client';
+  $('#matchText').textContent = `You and ${user.name} have both expressed interest. You can now message each other and set up an audio or video call.`;
+  const row = (label, value) => value ? `<div class="cd-row"><span>${label}</span><b>${esc(value)}</b></div>` : '';
+  $('#matchDetails').innerHTML =
+    row('Organisation', user.name) + row('Type', `${theirRole} · ${user.category}`) +
+    row('Focus', user.tagline) + row('Looking for', user.lookingFor);
   setAvatar($('#matchMe'), state.me); setAvatar($('#matchThem'), user);
   setGlow(colorFor(user));
   const m = $('#matchModal');
   m.classList.add('hidden'); void m.offsetWidth; openModal(m);
-  confetti();
   $('#goChat').onclick = () => { closeModal(m); showPage('matches'); openChat(user.id); };
 }
 $('#keepSwiping').onclick = () => closeModal($('#matchModal'));
@@ -295,14 +290,14 @@ async function loadMatches() {
 }
 function renderMatches() {
   $('#likedMeBox').innerHTML = state.likedMe.length
-    ? `<div class="liked-me"><b>♥ ${state.likedMe.length} ${state.likedMe.length === 1 ? 'profile likes' : 'profiles like'} you</b>Find them in Discover and like them back to match.</div>` : '';
+    ? `<div class="liked-me"><b>${state.likedMe.length} ${state.likedMe.length === 1 ? 'organisation is' : 'organisations are'} interested in you</b>Review them in Discover and mark Interested to connect.</div>` : '';
   $('#matchList').innerHTML = state.matches.length ? state.matches.map((m, i) => `
     <div class="match-item ${state.activeChat === m.id ? 'active' : ''}" data-id="${m.id}" style="--i:${i}">
       ${avatar(m)}
       <div class="info"><b>${esc(m.name)} ${state.unread.has(m.id) ? '<span class="badge">new</span>' : ''}</b>
         <small>${m.lastMessage ? esc(m.lastMessage.text) : esc(m.category) + ' · ' + (m.role === 'startup' ? 'Startup' : 'Client')}</small></div>
       <span class="dot ${m.online ? 'on' : ''}"></span>
-    </div>`).join('') : '<p class="hint" style="padding:0 6px">No matches yet. Like some profiles in Discover!</p>';
+    </div>`).join('') : '<p class="hint" style="padding:0 6px">No connections yet. Mark profiles as Interested in Discover to get started.</p>';
   $$('.match-item').forEach((el) => el.onclick = () => openChat(el.dataset.id));
   updateBadge();
 }
@@ -325,7 +320,7 @@ async function openChat(userId) {
   $('#chatStatus').textContent = m.online ? '● Online' : 'Offline';
   $('#chatStatus').classList.toggle('on', !!m.online);
   const msgs = await api('/messages/' + userId);
-  $('#messages').innerHTML = `<div class="msg system">You matched with ${esc(m.name)} — ${esc(m.tagline || m.category)}</div>`;
+  $('#messages').innerHTML = `<div class="msg system">You are now connected with ${esc(m.name)} — ${esc(m.tagline || m.category)}</div>`;
   msgs.forEach(appendMsg);
   $('#msgInput').focus();
 }
@@ -403,7 +398,7 @@ function connectSocket() {
     clearTimeout(typingTimer); typingTimer = setTimeout(() => $('#typing').classList.add('hidden'), 2500);
   });
   s.on('match', (user) => { showMatch(user); loadMatches(); });
-  s.on('liked', ({ name }) => toast(`♥ ${name} liked your profile!`));
+  s.on('liked', ({ name }) => toast(`${name} is interested in your profile`));
   s.on('presence', ({ userId, online }) => {
     const m = state.matches.find((x) => x.id === userId);
     if (m) { m.online = online; renderMatches(); if (state.activeChat === userId) { $('#chatStatus').textContent = online ? '● Online' : 'Offline'; $('#chatStatus').classList.toggle('on', online); } }
