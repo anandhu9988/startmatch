@@ -170,7 +170,7 @@ app.get('/api/matches', auth, (req, res) => {
   const matches = db.users
     .filter((u) => u.id !== me && isMatch(me, u.id))
     .map((u) => {
-      const msgs = db.messages.filter((m) => (m.from === me && m.to === u.id) || (m.from === u.id && m.to === me));
+      const msgs = chatFor(me, u.id);
       const last = msgs[msgs.length - 1];
       return { ...publicUser(u), online: onlineUsers.has(u.id), lastMessage: last || null };
     })
@@ -184,7 +184,23 @@ app.get('/api/matches', auth, (req, res) => {
 app.get('/api/messages/:userId', auth, (req, res) => {
   const me = req.user.id, other = req.params.userId;
   if (!isMatch(me, other)) return res.status(403).json({ error: 'You can only chat with matches.' });
-  res.json(db.messages.filter((m) => (m.from === me && m.to === other) || (m.from === other && m.to === me)));
+  res.json(chatFor(me, other));
+});
+
+// Messages between two users, hiding anything this user cleared.
+function chatFor(me, other) {
+  const since = (db.cleared || {})[me + '|' + other] || 0;
+  return db.messages.filter((m) => m.at > since && ((m.from === me && m.to === other) || (m.from === other && m.to === me)));
+}
+
+// Clear chat: hides the conversation for this user only (the other person keeps their copy).
+app.delete('/api/messages/:userId', auth, (req, res) => {
+  const me = req.user.id, other = req.params.userId;
+  if (!isMatch(me, other)) return res.status(403).json({ error: 'You can only chat with matches.' });
+  db.cleared = db.cleared || {};
+  db.cleared[me + '|' + other] = Date.now();
+  save();
+  res.json({ ok: true });
 });
 
 // ---------- Socket.io: chat + WebRTC signaling ----------

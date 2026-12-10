@@ -138,6 +138,7 @@
             <div class="chat-who"><b id="chatName"></b><small id="chatStatus"></small></div>
             <button class="icon-btn" id="audioCallBtn" title="Audio call">📞</button>
             <button class="icon-btn" id="videoCallBtn" title="Video call">🎥</button>
+            <button class="icon-btn" id="clearChatBtn" title="Clear chat">🗑️</button>
           </div>
           <div class="messages" id="messages"></div>
           <div class="typing hidden" id="typing"><i></i><i></i><i></i></div>
@@ -181,6 +182,19 @@
       <div class="modal-actions">
         <button class="btn ghost" id="keepSwiping">Continue browsing</button>
         <button class="btn primary" id="goChat">Start conversation</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Clear chat confirmation -->
+  <div id="clearModal" class="modal hidden">
+    <div class="modal-box clear-box">
+      <div class="clear-icon">🗑️</div>
+      <h3>Clear this conversation?</h3>
+      <p id="clearText"></p>
+      <div class="modal-actions">
+        <button class="btn ghost" id="clearCancel">Cancel</button>
+        <button class="btn danger" id="clearConfirm">Clear chat</button>
       </div>
     </div>
   </div>

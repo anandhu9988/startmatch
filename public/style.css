@@ -352,3 +352,15 @@ code { background: #ffffff12; padding: 1px 6px; border-radius: 6px; font-size: .
   .back-btn { display: inline-block; }
   #localVideo { width: 110px; }
 }
+
+/* Clear chat */
+.btn.danger { background: linear-gradient(145deg, #ff5566, #c4101f); color: #fff; border: 0; box-shadow: 0 0 22px #ff334755; }
+.btn.danger:hover { box-shadow: 0 0 32px #ff3347aa; transform: translateY(-2px); }
+#clearChatBtn:hover { box-shadow: 0 0 20px #ff334788; }
+.clear-box { max-width: 380px; }
+.clear-box p { color: var(--muted, #9aa0b4); line-height: 1.5; }
+.clear-icon { width: 64px; height: 64px; margin: 0 auto 12px; border-radius: 22px; display: grid; place-items: center; font-size: 28px;
+  background: linear-gradient(145deg, #ff5566, #c4101f); box-shadow: 0 0 30px #ff334777; animation: clearIn .5s var(--ease) both; }
+@keyframes clearIn { from { transform: scale(0) rotate(-20deg); } to { transform: scale(1); } }
+.msg.vanish { animation: vanish .3s ease forwards; }
+@keyframes vanish { to { opacity: 0; transform: translateX(-30px) scale(.9); } }

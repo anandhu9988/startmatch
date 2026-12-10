@@ -324,6 +324,29 @@ async function openChat(userId) {
   msgs.forEach(appendMsg);
   $('#msgInput').focus();
 }
+$('#clearChatBtn').onclick = () => {
+  const m = state.matches.find((x) => x.id === state.activeChat);
+  if (!m) return;
+  $('#clearText').textContent = `All messages with ${m.name} will be removed from your view. ${m.name} will still see their copy.`;
+  openModal($('#clearModal'));
+};
+$('#clearCancel').onclick = () => closeModal($('#clearModal'));
+$('#clearModal').onclick = (e) => { if (e.target.id === 'clearModal') closeModal($('#clearModal')); };
+$('#clearConfirm').onclick = async () => {
+  const id = state.activeChat, m = state.matches.find((x) => x.id === id);
+  closeModal($('#clearModal'));
+  try {
+    await api('/messages/' + id, { method: 'DELETE' });
+    const box = $('#messages');
+    box.querySelectorAll('.msg').forEach((el, i) => { el.style.animationDelay = (i * 0.02) + 's'; el.classList.add('vanish'); });
+    setTimeout(() => {
+      box.innerHTML = `<div class="msg system">Chat cleared. You are still connected with ${esc(m?.name || '')}.</div>`;
+    }, 350);
+    if (m) m.lastMessage = null;
+    renderMatches();
+    toast('Chat cleared');
+  } catch (err) { toast(err.message); }
+};
 $('#chatBack').onclick = () => { $('#page-matches').classList.remove('chat-open'); state.activeChat = null; };
 function appendMsg(msg) {
   const div = document.createElement('div');
