@@ -1,26 +1,37 @@
 # StartMatch
 
-A web app where **startups find clients** (and clients find startups) by swiping, Tinder-style.
+A web app where **startups find clients** (and clients find startups): browse profiles, mark the ones you are interested in, and connect when the interest is mutual.
+
+**Live demo:** https://startmatch.onrender.com
+(Free hosting: the first visit after a quiet period can take up to a minute to load.)
 
 **Team:** Sudev Veliyil Jeemon · Anandhu Chithrakumari Sudeesan · Muhammeded Ajnas · Muhammed Azeez
 
 ## Features
 - **Sign up as a Startup or a Client** and pick a category (FinTech, HealthTech, EdTech, AgriTech, …)
 - **Profile card**: name, tagline, short intro of what you are working on, and what you are looking for
-- **Discover**: swipe right (like) / left (pass) on cards of the other side, filtered by category; cards show "♥ Likes you"
-- **Matching**: when both sides like each other → "It's a match!" popup in real time
-- **Direct messages** between matches, with typing indicator and online status
+- **Discover**: browse cards of the other side, filtered by category, and choose **Interested** or **Skip** (buttons or drag); cards show "Interested in you"
+- **Connections**: when both sides are interested → a "You are now connected" screen appears in real time
+- **Direct messages** between connections, with typing indicator and online status
 - **Audio & video calls** in the browser (WebRTC), with mute, camera toggle and hang-up
 
-## Run it
+## Try it quickly
+Open https://startmatch.onrender.com in two browser windows (or on two devices) and log in as a startup and a client from the same category, e.g.:
+- `demo1@startmatch.test`: GreenLeaf Farms (startup, AgriTech)
+- `demo5@startmatch.test`: Kerala Spice Exports (client, AgriTech)
+
+Password for both: `demo1234`. Click **Interested** on each other, then chat or call.
+
+## Run it locally
 Requires Node.js 18+.
 
 ```
 npm install
 npm start
 ```
+(On Windows PowerShell, use `npm.cmd install` and `npm.cmd start` if `npm` is blocked.)
 
-Open http://localhost:3000. To try matching/chat/calls on one computer, open a second browser window (or an incognito window) and log in as a different user — each tab keeps its own login.
+Open http://localhost:3000. To try connecting, chat and calls on one computer, open a second browser window (or an incognito window) and log in as a different user — each tab keeps its own login.
 
 Demo accounts: 30 startups and 30 clients across all 12 categories (password `demo1234`; all names are fictional):
 - Startups: `demo1` … `demo4` and `demo9` … `demo34` `@startmatch.test`

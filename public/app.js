@@ -433,11 +433,35 @@ function connectSocket() {
 const RTC_CONFIG = { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun1.l.google.com:19302' }] };
 const call = { pc: null, local: null, peer: null, video: false, pendingOffer: null, pendingIce: [] };
 
+function mediaErrorText(e) {
+  if (!navigator.mediaDevices) return 'This browser cannot use the camera/microphone here. Open the site in Chrome or Safari (not inside another app).';
+  switch (e && e.name) {
+    case 'NotAllowedError': case 'SecurityError':
+      return 'Camera/microphone blocked. Tap the icon left of the address bar → Permissions → allow Camera and Microphone, then reload.';
+    case 'NotFoundError': case 'OverconstrainedError':
+      return 'No camera/microphone found on this device.';
+    case 'NotReadableError': case 'AbortError':
+      return 'Camera/microphone is busy. Close other apps using it (WhatsApp, Meet, camera app) and try again.';
+    default:
+      return 'Camera/microphone not available (' + ((e && e.name) || 'unknown error') + ').';
+  }
+}
+// Returns { stream, video }. A video call falls back to audio only if the camera fails.
 async function getMedia(video) {
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    const e = new Error('no mediaDevices'); toast(mediaErrorText(null)); throw e;
+  }
   try {
-    return await navigator.mediaDevices.getUserMedia({ audio: true, video });
+    return { stream: await navigator.mediaDevices.getUserMedia({ audio: true, video }), video };
   } catch (e) {
-    toast(video ? 'Camera/microphone not available — check browser permissions.' : 'Microphone not available — check browser permissions.');
+    if (video && e.name !== 'NotAllowedError' && e.name !== 'SecurityError') {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+        toast('Camera unavailable — joining with audio only.');
+        return { stream, video: false };
+      } catch {}
+    }
+    toast(mediaErrorText(e));
     throw e;
   }
 }
@@ -467,7 +491,9 @@ function showCallScreen(peer, video, stateText) {
 async function startCall(video) {
   const peer = state.matches.find((m) => m.id === state.activeChat);
   if (!peer || call.pc) return;
-  call.local = await getMedia(video);
+  let media;
+  try { media = await getMedia(video); } catch { return; }
+  call.local = media.stream; video = media.video;
   call.peer = peer; call.video = video;
   showCallScreen(peer, video, peer.online ? 'Ringing…' : 'Calling… (they appear offline)');
   call.pc = createPeer(peer.id);
@@ -497,7 +523,7 @@ function setupCallSignals(s) {
     if (call.pc && call.pc.remoteDescription) { try { await call.pc.addIceCandidate(candidate); } catch {} }
     else call.pendingIce.push(candidate);
   });
-  s.on('call:reject', ({ reason }) => { toast(reason === 'busy' ? 'They are on another call.' : 'Call declined.'); endCall(false); });
+  s.on('call:reject', ({ reason }) => { toast(reason === 'busy' ? 'They are on another call.' : reason === 'nomedia' ? 'They could not join: their camera/microphone is blocked or unavailable.' : 'Call declined.'); endCall(false); });
   s.on('call:end', () => {
     if (call.pendingOffer) { call.pendingOffer = null; closeModal($('#incomingModal')); ring(false); toast('Missed call'); return; }
     toast('Call ended'); endCall(false);
@@ -512,10 +538,12 @@ $('#acceptCall').onclick = async () => {
   if (!from) return;
   closeModal($('#incomingModal')); ring(false);
   call.pendingOffer = null;
-  try { call.local = await getMedia(video); }
-  catch { state.socket.emit('call:reject', { to: from.id }); return; }
-  call.peer = from; call.video = video;
-  showCallScreen(from, video, 'Connecting…');
+  let media;
+  try { media = await getMedia(video); }
+  catch { state.socket.emit('call:reject', { to: from.id, reason: 'nomedia' }); call.pendingIce = []; return; }
+  call.local = media.stream;
+  call.peer = from; call.video = media.video;
+  showCallScreen(from, media.video, 'Connecting…');
   call.pc = createPeer(from.id);
   await call.pc.setRemoteDescription(sdp);
   flushIce();
